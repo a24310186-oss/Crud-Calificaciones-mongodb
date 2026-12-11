@@ -1,0 +1,219 @@
+{
+  "info": {
+    "name": "CRUD Calificaciones MongoDB",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CREATE - Alta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calificaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calificaciones"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registro\": 999001,\n  \"carrera\": \"ING. MECATRÓNICA\",\n  \"claveCurso\": \"MCT9999\",\n  \"claveMateria\": \"BD-01\",\n  \"nombreMateria\": \"BASES DE DATOS NO RELACIONALES\",\n  \"situacion\": \"ORDINARIO\",\n  \"nominaProfesor\": 2078,\n  \"actas\": {\n    \"faltasParcial1\": 1,\n    \"califParcial1\": 85,\n    \"faltasParcial2\": 0,\n    \"califParcial2\": 90,\n    \"faltasParcial3\": 2,\n    \"califParcial3\": 88,\n    \"totalFaltas\": 3,\n    \"calificacionFinal\": 88\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2a. READ - Por id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/calificaciones/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calificaciones",
+            "{{id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2b. READ - Filtrar por registro",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/calificaciones?registro=999001",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calificaciones"
+          ],
+          "query": [
+            {
+              "key": "registro",
+              "value": "999001"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Encontrado', () => pm.expect(pm.response.json().total).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. UPDATE - Modificación",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/calificaciones/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calificaciones",
+            "{{id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"actas\": {\n    \"califParcial3\": 98,\n    \"calificacionFinal\": 92\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Modificado', () => pm.expect(pm.response.json().modificados).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. DELETE - Baja",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/calificaciones/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calificaciones",
+            "{{id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Eliminado', () => pm.expect(pm.response.json().eliminados).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. READ tras DELETE (espera 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/calificaciones/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "calificaciones",
+            "{{id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
